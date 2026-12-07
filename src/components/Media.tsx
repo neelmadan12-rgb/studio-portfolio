@@ -7,7 +7,7 @@ function hash(s: string) {
   return h >>> 0
 }
 
-const PALETTE = ['#a4472a', '#3d4f7c', '#b8862b', '#5e6b3a', '#c4562f', '#2a160e', '#e9dfcb']
+const PALETTE = ['#ff4f9e', '#2fb5c9', '#ffb627', '#1fbf8f', '#ff7a3d', '#c86bff', '#ff9ad0']
 
 /**
  * Generative placeholder artwork — an abstract composition in the studio palette,
@@ -20,7 +20,7 @@ export function PlaceholderArt({ seed, ratio, label, accent, dark }: { seed: str
     const [rw, rh] = ratio.split('/').map(Number)
     const W = 1000
     const H = Math.round((W * rh) / rw)
-    const bg = dark ? '#221d18' : ['#efe6d6', '#e8e1d3', '#f1e8da', '#e6dccb'][h % 4]
+    const bg = ['#241220', '#1c1426', '#261716', '#152019'][h % 4]
     const c1 = accent ?? PALETTE[h % PALETTE.length]
     const c2 = PALETTE[(h >> 4) % PALETTE.length]
     const motif = h % 5
@@ -80,7 +80,7 @@ export function PlaceholderArt({ seed, ratio, label, accent, dark }: { seed: str
           <rect x={W * 0.12} y={H * 0.82} width={W * 0.5} height={H * 0.02} fill={c2} />
         </>
       )}
-      <text x={W * 0.04} y={H - m * 0.05} fontSize={Math.max(16, Math.min(W, H * 1.4) * 0.019)} fill={dark ? '#efe6d6' : '#2a2219'} opacity="0.8" fontFamily="Manrope Variable, system-ui" letterSpacing="2">
+      <text x={W * 0.04} y={H - m * 0.05} fontSize={Math.max(16, Math.min(W, H * 1.4) * 0.019)} fill={dark ? '#f3dbe6' : '#f3dbe6'} opacity="0.8" fontFamily="Manrope Variable, system-ui" letterSpacing="2">
         PLACEHOLDER · {ratio.replace('/', ':')} · {label.toUpperCase()}
       </text>
     </svg>

@@ -5,6 +5,7 @@ import * as THREE from 'three'
 import { useStudio } from '../state/store'
 import { Cabinets } from './Cabinets'
 import { CAMERA, OBJECTS, type V3 } from './layout'
+import { Glam } from './Glam'
 import { Marshal } from './Marshal'
 import { Props } from './Props'
 import { Room } from './Room'
@@ -76,16 +77,16 @@ function Lights({ shadowSize }: { shadowSize: number }) {
   }, [])
   return (
     <>
-      <hemisphereLight args={['#fff8ee', '#e2d3bb', 1.05]} />
-      <ambientLight intensity={0.3} color="#fff1dc" />
+      <hemisphereLight args={['#ffc9e4', '#2a0f24', 0.95]} />
+      <ambientLight intensity={0.35} color="#ffd0e6" />
       {/* late-morning sun through the jaali window */}
       <primitive object={target} />
       <directionalLight
         ref={sun}
         position={[-11, 7.4, 1.6]}
         target={target}
-        intensity={4.2}
-        color="#ffe2b3"
+        intensity={3.4}
+        color="#ff9ccf"
         castShadow
         shadow-mapSize={[shadowSize, shadowSize]}
         shadow-bias={-0.0004}
@@ -100,8 +101,8 @@ function Lights({ shadowSize }: { shadowSize: number }) {
       {/* soft fill from the open front of the room (no shadows) */}
       <directionalLight
         position={[7, 9, 9]}
-        intensity={1.5}
-        color="#fff6e6"
+        intensity={1.25}
+        color="#ffe1c8"
         castShadow
         shadow-mapSize={[1024, 1024]}
         shadow-radius={6}
@@ -113,11 +114,11 @@ function Lights({ shadowSize }: { shadowSize: number }) {
         shadow-camera-bottom={-6}
         shadow-camera-far={30}
       />
-      <directionalLight position={[4, 5, -2]} intensity={0.35} color="#ffe9cf" castShadow={false} />
+      <directionalLight position={[4, 5, -2]} intensity={0.3} color="#c86bff" castShadow={false} />
       <Environment resolution={128} frames={1}>
-        <Lightformer form="rect" intensity={2} position={[-6, 3, 1]} scale={[3, 4, 1]} color="#fff0d6" />
+        <Lightformer form="rect" intensity={2} position={[-6, 3, 1]} scale={[3, 4, 1]} color="#ff9ad0" />
         <Lightformer form="rect" intensity={1} position={[6, 5, 6]} scale={[8, 4, 1]} color="#ffffff" />
-        <Lightformer form="ring" intensity={0.6} position={[0, 6, 0]} scale={4} color="#ffe8c8" />
+        <Lightformer form="ring" intensity={1.2} position={[0, 6, 0]} scale={4} color="#ffb627" />
       </Environment>
     </>
   )
@@ -133,14 +134,14 @@ export default function Scene({ view, reduced, low }: { view: 'room' | 'work'; r
       dpr={dpr}
       frameloop={covered ? 'never' : 'always'}
       camera={{ position: CAMERA.desktop.pos, fov: CAMERA.desktop.fov, near: 0.1, far: 60 }}
-      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.1, powerPreference: 'high-performance' }}
+      gl={{ antialias: true, toneMapping: THREE.ACESFilmicToneMapping, toneMappingExposure: 1.2, powerPreference: 'high-performance' }}
       onPointerMissed={() => useStudio.getState().setHovered(null)}
       aria-label="An interactive 3D studio. Use the numbered buttons to open each part of the portfolio."
     >
       {/* drop resolution on slower devices rather than dropping frames */}
       <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(1, d - 0.5))} />
-      <color attach="background" args={['#efe7da']} />
-      <fog attach="fog" args={['#efe7da', 18, 34]} />
+      <color attach="background" args={['#120810']} />
+      <fog attach="fog" args={['#120810', 18, 34]} />
       <Suspense fallback={null}>
         <Lights shadowSize={low ? 1024 : 2048} />
         <Room />
@@ -149,6 +150,7 @@ export default function Scene({ view, reduced, low }: { view: 'room' | 'work'; r
         <Shelves />
         <WallDisplay />
         <Props />
+        <Glam low={low} />
         <Marshal />
       </Suspense>
       <CameraRig view={view} reduced={reduced} />

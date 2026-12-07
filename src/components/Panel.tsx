@@ -11,7 +11,7 @@ export interface Theme {
   dark?: boolean
 }
 
-export const DEFAULT_THEME: Theme = { paper: '#f7f2e8', ink: '#1f1912', accent: '#a4472a', muted: '#857864' }
+export const DEFAULT_THEME: Theme = { paper: '#170c15', ink: '#f3dbe6', accent: '#ff4f9e', muted: '#b08aa0', dark: true }
 
 /** The editorial sheet that rises over the room, revealed through an arch. */
 export function Panel({
@@ -92,7 +92,7 @@ export function MarshalSays({ children }: { children: ReactNode }) {
 export function DogGlyph({ size = 44 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden className="dog-glyph">
-      <circle cx="32" cy="32" r="31" fill="#f0d8a8" />
+      <circle cx="32" cy="32" r="31" fill="#ff4f9e" opacity="0.9" />
       <path d="M18 22c-6 4-8 16-3 22 3 1 5-4 6-9" fill="#b97d3c" />
       <path d="M46 22c6 4 8 16 3 22-3 1-5-4-6-9" fill="#b97d3c" />
       <ellipse cx="32" cy="30" rx="15" ry="14" fill="#d49b52" />

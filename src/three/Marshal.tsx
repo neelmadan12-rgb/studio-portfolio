@@ -13,7 +13,7 @@ import { marshalLines, pick } from '../data/marshal'
 import { useStudio } from '../state/store'
 import { FURNITURE, MARSHAL_SPOTS, OBJECTS } from './layout'
 
-type Pose = 'stand' | 'sit' | 'lie'
+type Pose = 'stand' | 'sit' | 'lie' | 'bow'
 interface Params {
   hipY: number
   pitch: number
@@ -29,6 +29,8 @@ interface Params {
 const POSES: Record<Pose, Params> = {
   stand: { hipY: 0.44, pitch: 0, front: 0, frontScale: 1, hind: 0, hindScale: 1, neck: 0, headDrop: 0, ear: 0.1, tailLift: 0.75 },
   sit: { hipY: 0.2, pitch: -0.62, front: 0, frontScale: 1.3, hind: -1.35, hindScale: 0.62, neck: 0.45, headDrop: 0, ear: 0.05, tailLift: -0.9 },
+  // play bow: chest down, tail up, ready to go
+  bow: { hipY: 0.42, pitch: 0.42, front: -1.25, frontScale: 0.9, hind: 0, hindScale: 1, neck: -0.2, headDrop: -0.5, ear: 0.3, tailLift: 1.1 },
   lie: { hipY: 0.19, pitch: 0.02, front: -1.45, frontScale: 0.95, hind: -1.45, hindScale: 0.6, neck: 0.55, headDrop: 0.55, ear: -0.1, tailLift: -0.2 },
 }
 
@@ -166,10 +168,17 @@ export function Marshal() {
     mode: 'host' as 'host' | 'wander' | 'sleep',
     modeSince: 0,
     tongue: 0,
+    speed: 1.5,
+    hopY: 0,
+    hopV: 0,
+    spin: 0,
+    bowUntil: 0,
+    zoom: null as [number, number][] | null,
   })
 
-  const walkTo = (to: [number, number], pose: Pose) => {
+  const walkTo = (to: [number, number], pose: Pose, speed = 1.5) => {
     const s = st.current
+    s.speed = speed
     if (reduced) {
       s.pos.set(to[0], 0, to[1])
       s.path = []
@@ -178,6 +187,10 @@ export function Marshal() {
       return
     }
     s.path = planPath(s.pos, to)
+    if (s.zoom) {
+      s.path = s.zoom
+      s.zoom = null
+    }
     s.arrivePose = pose
     s.pose = 'stand'
     s.target = { ...POSES.stand }
@@ -207,7 +220,8 @@ export function Marshal() {
           const cat = categoryForObject(state.hovered)
           if (cat) state.say(cat.marshal.hover)
         }
-        s.wag = 1.2
+        s.wag = 2
+        if (s.hopY === 0) s.hopV = 1.5
       }
       // open / close
       if (state.active !== prev.active) {
@@ -231,9 +245,11 @@ export function Marshal() {
           s.target = { ...POSES.sit }
         }
         s.modeSince = t
-        s.wag = 2.4
+        s.wag = 3
         s.tilt = 0.35
         s.tongue = 1
+        s.hopV = 2.3
+        s.spin = Math.PI * 2
         state.say(pick(marshalLines.pet))
       }
     })
@@ -260,20 +276,47 @@ export function Marshal() {
     const tSec = performance.now() / 1000
     const studio = useStudio.getState()
 
-    // ── idle life: wander to the window, then nap ──
+    // ── idle life: he can't sit still. zoomies, play bows, little patrols; a nap only after a long wait ──
     const idleFor = (performance.now() - studio.lastInteraction) / 1000
-    if (!studio.active && !studio.hovered && s.path.length === 0 && !reduced && studio.entered) {
-      if (s.mode === 'host' && idleFor > 24 && tSec - s.modeSince > 20) {
-        s.mode = 'wander'
-        s.modeSince = tSec
-        const spots = [MARSHAL_SPOTS.window, MARSHAL_SPOTS.palm, MARSHAL_SPOTS.shelf]
-        walkTo(spots[Math.floor(Math.random() * spots.length)], 'sit')
-        if (Math.random() < 0.5) studio.say(pick(marshalLines.idle))
-      } else if (s.mode === 'wander' && tSec - s.modeSince > 16) {
+    if (!studio.active && !studio.hovered && s.path.length === 0 && !reduced && studio.entered && tSec > s.bowUntil) {
+      if (s.pose === 'bow') {
+        s.pose = 'sit'
+        s.target = { ...POSES.sit }
+      }
+      if (s.mode !== 'sleep' && idleFor > 90) {
         s.mode = 'sleep'
         s.modeSince = tSec
         walkTo(MARSHAL_SPOTS.sleep, 'lie')
         s.faceVisitor = false
+      } else if (s.mode !== 'sleep' && idleFor > 5 && tSec - s.modeSince > 7 + Math.random() * 4) {
+        s.mode = 'wander'
+        s.modeSince = tSec
+        const roll = Math.random()
+        if (roll < 0.4) {
+          // zoomies: two fast laps of the rug
+          const [cx, cz] = MARSHAL_SPOTS.rug
+          const lap: [number, number][] = []
+          const dir = Math.random() < 0.5 ? 1 : -1
+          for (let i = 1; i <= 16; i++) {
+            const a = dir * (i / 8) * Math.PI * 2
+            lap.push([cx + Math.cos(a) * 1.25, cz + Math.sin(a) * 0.85])
+          }
+          lap.push(MARSHAL_SPOTS.rug)
+          s.zoom = lap
+          walkTo(MARSHAL_SPOTS.rug, 'sit', 2.8)
+          studio.say(pick(marshalLines.zoomies))
+        } else if (roll < 0.65) {
+          s.pose = 'bow'
+          s.target = { ...POSES.bow }
+          s.bowUntil = tSec + 1.6
+          s.wag = 3
+          s.hopV = 1.2
+          if (Math.random() < 0.6) studio.say(pick(marshalLines.bow))
+        } else {
+          const spots = [MARSHAL_SPOTS.window, MARSHAL_SPOTS.palm, MARSHAL_SPOTS.shelf, MARSHAL_SPOTS.rug]
+          walkTo(spots[Math.floor(Math.random() * spots.length)], 'sit', 1.7)
+          if (Math.random() < 0.5) studio.say(pick(marshalLines.idle))
+        }
       }
     }
 
@@ -286,9 +329,9 @@ export function Marshal() {
       diff = Math.atan2(Math.sin(diff), Math.cos(diff))
       s.heading += diff * Math.min(1, dt * 6)
       const facing = Math.abs(diff) < 0.9
-      const speed = facing ? 0.95 : 0.2
+      const speed = facing ? s.speed : 0.3
       // ease in to the stand pose before moving
-      if (s.cur.hipY > 0.38) {
+      if (s.cur.hipY > 0.36) {
         const step = Math.min(d, speed * dt)
         s.pos.x += Math.sin(s.heading) * step
         s.pos.z += Math.cos(s.heading) * step
@@ -337,10 +380,15 @@ export function Marshal() {
 
     // ── apply to rig ──
     const r = root.current!
+    s.hopV -= 9.8 * dt
+    s.hopY = Math.max(0, s.hopY + s.hopV * dt)
+    if (s.hopY === 0 && s.hopV < 0) s.hopV = 0
+    s.spin = THREE.MathUtils.damp(s.spin, 0, 4, dt)
     r.position.copy(s.pos)
-    r.rotation.y = s.heading
+    r.position.y = s.hopY
+    r.rotation.y = s.heading + s.spin
     const gait = s.walking
-    s.walkPhase += dt * 9 * gait
+    s.walkPhase += dt * (6 + s.speed * 4) * gait
     const bob = Math.abs(Math.sin(s.walkPhase)) * 0.025 * gait
     const breathe = Math.sin(now * (sleeping ? 1.3 : 2.2)) * (sleeping ? 0.012 : 0.006)
     hip.current!.position.y = c.hipY + bob + breathe
@@ -358,7 +406,7 @@ export function Marshal() {
     for (const i of [2, 3]) L[i]?.scale.set(1, c.hindScale, 1)
 
     // neck & head
-    s.tilt = THREE.MathUtils.damp(s.tilt, studio.hovered ? 0.12 : 0, 2.5, dt)
+    s.tilt = THREE.MathUtils.damp(s.tilt, studio.hovered ? 0.22 : Math.sin(now * 0.9) * 0.16, 2.5, dt)
     neck.current!.rotation.x = -c.pitch * 0.85 - c.neck * 0.2 + c.headDrop
     neck.current!.rotation.y = s.lookYaw * 0.55
     head.current!.rotation.x = s.lookPitch * 0.8 + Math.sin(s.walkPhase * 2) * 0.03 * gait
@@ -371,7 +419,7 @@ export function Marshal() {
     if (earR.current) earR.current.rotation.z = earFlop
 
     // tail: wag amplitude decays back to a calm sway
-    s.wag = THREE.MathUtils.damp(s.wag, sleeping ? 0 : 0.35, 0.6, dt)
+    s.wag = THREE.MathUtils.damp(s.wag, sleeping ? 0 : 1, 0.6, dt)
     const wagSpeed = 6 + s.wag * 5
     tail.current.forEach((seg, i) => {
       if (!seg) return
@@ -390,7 +438,7 @@ export function Marshal() {
     eyes.current.forEach((e) => e?.scale.set(1, open * 1.05, 0.8))
 
     // a happy pant after being petted, or while walking
-    s.tongue = THREE.MathUtils.damp(s.tongue, gait > 0.5 ? 0.8 : 0, 1.2, dt)
+    s.tongue = THREE.MathUtils.damp(s.tongue, sleeping ? 0 : gait > 0.5 ? 1 : 0.7, 1.2, dt)
     if (tongue.current) {
       tongue.current.scale.set(1, 1, Math.max(0.001, s.tongue))
       tongue.current.visible = s.tongue > 0.05
@@ -486,6 +534,15 @@ export function Marshal() {
         <group ref={neck} position={[0, 0.08, 0.56]}>
           <mesh material={fur} position={[0, 0.1, 0.03]} rotation-x={0.5} scale={[0.12, 0.17, 0.12]} castShadow>
             <sphereGeometry args={[1, 16, 12]} />
+          </mesh>
+          {/* hot-pink collar with a gold tag */}
+          <mesh position={[0, 0.14, 0.04]} rotation-x={Math.PI / 2 - 0.5}>
+            <torusGeometry args={[0.105, 0.022, 10, 28]} />
+            <meshPhysicalMaterial color="#ff2f8e" roughness={0.25} clearcoat={1} />
+          </mesh>
+          <mesh position={[0, 0.07, 0.14]} rotation-x={-0.3}>
+            <cylinderGeometry args={[0.028, 0.028, 0.008, 6]} />
+            <meshStandardMaterial color="#ffc94a" metalness={1} roughness={0.2} />
           </mesh>
           <group ref={head} position={[0, 0.24, 0.08]}>
             <mesh material={fur} scale={[0.155, 0.145, 0.16]} castShadow>

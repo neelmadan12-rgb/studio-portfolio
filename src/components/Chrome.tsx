@@ -102,7 +102,7 @@ export function RoomUI({ routeFor }: { routeFor: (id: RoomObjectId) => string })
       <AnimatePresence>
         {hint && (
           <motion.p className="room-hint" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0, transition: { delay: 1.6 } }} exit={{ opacity: 0 }}>
-            <span className="pulse" aria-hidden /> Hover or tap the brass numbers to open drawers and cupboards. Marshal likes to be clicked, too.
+            <span className="pulse" aria-hidden /> Hover or tap the gold numbers to open drawers and cupboards. Marshal likes to be clicked, too.
           </motion.p>
         )}
       </AnimatePresence>

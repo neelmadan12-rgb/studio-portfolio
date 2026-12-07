@@ -11,7 +11,7 @@ export const site = {
 
   /** The threshold screen shown on first visit */
   intro: {
-    eyebrow: 'A small creative studio, somewhere in India',
+    eyebrow: 'A small, slightly extra creative studio in India',
     headline: ['Come in.', 'Have a look around.'],
     body: 'Visual stories, moving images, words, and the occasional happy accident. Marshal will show you around.',
     enter: 'Step inside',

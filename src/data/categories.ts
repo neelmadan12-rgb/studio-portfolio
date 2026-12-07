@@ -46,10 +46,10 @@ export const categories: Category[] = [
     objectLabel: 'The plan drawer',
     location: 'Top drawer of the carved credenza',
     marshal: {
-      hover: 'Top drawer. The flat, tidy one.',
+      hover: 'Top drawer! The flat, tidy one. Very fancy.',
       open: 'Lots of visual things in here. He gets carried away sometimes.',
     },
-    theme: { paper: '#f6f1e7', ink: '#221a12', accent: '#b8862b', muted: '#8a7a63' },
+    theme: { paper: '#1a0d18', ink: '#f3dbe6', accent: '#ff4f9e', muted: '#b08aa0', dark: true },
     layout: 'mosaic',
   },
   {
@@ -71,10 +71,10 @@ export const categories: Category[] = [
     objectLabel: 'The middle drawer',
     location: 'Middle drawer of the carved credenza',
     marshal: {
-      hover: 'This one buzzes sometimes. Notifications, I think.',
+      hover: 'This one buzzes. Notifications. So many notifications.',
       open: 'Apparently, there’s a strategy behind all those Instagram posts.',
     },
-    theme: { paper: '#eef0f4', ink: '#141a2b', accent: '#3d4f7c', muted: '#6c7489' },
+    theme: { paper: '#0f1424', ink: '#e4e6f5', accent: '#2fb5c9', muted: '#8c93b3', dark: true },
     layout: 'feed',
   },
   {
@@ -89,7 +89,7 @@ export const categories: Category[] = [
     objectLabel: 'The old cine camera',
     location: 'Middle shelf, inside the arch',
     marshal: { hover: 'Don’t touch the camera. Kidding. Touch it.', open: 'Lights, camera, woof!' },
-    theme: { paper: '#16130f', ink: '#f3ebdd', accent: '#d0603a', muted: '#9b8f7d', dark: true },
+    theme: { paper: '#0d090b', ink: '#f3e2d8', accent: '#ff7a3d', muted: '#a18d86', dark: true },
     layout: 'cinema',
   },
   {
@@ -111,10 +111,10 @@ export const categories: Category[] = [
     objectLabel: 'The jaali cupboard',
     location: 'Tall carved cupboard by the window',
     marshal: {
-      hover: 'The big cupboard. Shoot days live in here.',
+      hover: 'The big cupboard! Shoot days live in here.',
       open: 'These are some of his favourite days. Lots of cameras and people running around.',
     },
-    theme: { paper: '#f3e9df', ink: '#2a160e', accent: '#a4472a', muted: '#8d6c5b' },
+    theme: { paper: '#1c0c10', ink: '#f6e2d6', accent: '#ffb627', muted: '#b4958a', dark: true },
     layout: 'editorial',
   },
   {
@@ -129,10 +129,10 @@ export const categories: Category[] = [
     objectLabel: 'The deep drawer',
     location: 'Bottom drawer of the carved credenza',
     marshal: {
-      hover: 'Careful, this one’s mostly words.',
+      hover: 'Careful, this one’s mostly words. Big ones.',
       open: 'He writes too. Long sentences. I prefer short ones. Like walk.',
     },
-    theme: { paper: '#fbf8f1', ink: '#1c1a16', accent: '#5e6b3a', muted: '#7d7867' },
+    theme: { paper: '#0c1612', ink: '#e2f0e8', accent: '#1fbf8f', muted: '#86a597', dark: true },
     layout: 'manuscript',
   },
   {
@@ -147,10 +147,10 @@ export const categories: Category[] = [
     objectLabel: 'The pin-up wall',
     location: 'The wall of frames above the credenza',
     marshal: {
-      hover: 'The wall. Some of it is upside down on purpose.',
+      hover: 'The wall! Some of it is upside down on purpose. Probably.',
       open: 'This is where he keeps the stuff nobody asked for. My favourite.',
     },
-    theme: { paper: '#efe6d3', ink: '#1f2a1c', accent: '#c4562f', muted: '#6f7a5c' },
+    theme: { paper: '#1e0a1d', ink: '#f6dcef', accent: '#c86bff', muted: '#b08ab0', dark: true },
     layout: 'playground',
   },
 ]

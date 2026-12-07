@@ -20,13 +20,13 @@ function gardenTexture() {
   c.height = 256
   const g = c.getContext('2d')!
   const grd = g.createLinearGradient(0, 0, 0, 256)
-  grd.addColorStop(0, '#fff8e6')
-  grd.addColorStop(0.55, '#f1ecc8')
-  grd.addColorStop(1, '#b9c68f')
+  grd.addColorStop(0, '#2a1450')
+  grd.addColorStop(0.6, '#6b2a78')
+  grd.addColorStop(1, '#ff7aa8')
   g.fillStyle = grd
   g.fillRect(0, 0, 256, 256)
   for (let i = 0; i < 40; i++) {
-    g.fillStyle = `rgba(${90 + i},${120 + i},${70},${0.12 + (i % 5) * 0.03})`
+    g.fillStyle = `rgba(${20 + i},${10 + i},${40},${0.25 + (i % 5) * 0.05})`
     g.beginPath()
     g.ellipse(Math.random() * 256, 130 + Math.random() * 140, 20 + Math.random() * 40, 10 + Math.random() * 20, Math.random(), 0, Math.PI * 2)
     g.fill()
@@ -72,7 +72,7 @@ export function Room() {
     a.wrapS = a.wrapT = THREE.RepeatWrapping
     a.repeat.set(1.6, 2.4)
     a.needsUpdate = true
-    return new THREE.MeshStandardMaterial({ color: '#efe7da', alphaMap: a, alphaTest: 0.5, roughness: 0.7, side: THREE.DoubleSide })
+    return new THREE.MeshStandardMaterial({ color: '#f2b8d6', alphaMap: a, alphaTest: 0.5, roughness: 0.7, side: THREE.DoubleSide })
   }, [])
 
   const garden = useMemo(() => gardenTexture(), [])
@@ -83,7 +83,7 @@ export function Room() {
       {/* Floor slab — a cut-away diorama edge */}
       <mesh position={[0, -0.08, (ROOM.z0 - alcove.depth + ROOM.z1) / 2]} receiveShadow>
         <boxGeometry args={[ROOM.w + 0.3, 0.16, ROOM.d + alcove.depth]} />
-        <meshStandardMaterial color="#d9cbb5" roughness={0.9} />
+        <meshStandardMaterial color="#2a1426" roughness={0.9} />
       </mesh>
       <mesh rotation-x={-Math.PI / 2} position={[0, 0.001, (ROOM.z0 - alcove.depth + ROOM.z1) / 2]} receiveShadow material={mat.floor()}>
         <planeGeometry args={[ROOM.w, ROOM.d + alcove.depth]} />

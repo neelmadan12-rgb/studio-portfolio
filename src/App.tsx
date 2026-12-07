@@ -95,13 +95,13 @@ function Shell() {
     )
   } else if (route.kind === 'about')
     panel = (
-      <Panel key="about" label="About" closeLabel="Close the sketchbook" delay={delay} theme={{ ...DEFAULT_THEME, accent: '#a4472a' }}>
+      <Panel key="about" label="About" closeLabel="Close the sketchbook" delay={delay} theme={DEFAULT_THEME}>
         <About />
       </Panel>
     )
   else if (route.kind === 'contact')
     panel = (
-      <Panel key="contact" label="Contact" closeLabel="Back to the studio" delay={delay} theme={{ paper: '#efe4d2', ink: '#2a160e', accent: '#a4472a', muted: '#8d6c5b' }}>
+      <Panel key="contact" label="Contact" closeLabel="Back to the studio" delay={delay} theme={{ paper: '#1d0b18', ink: '#f6dcea', accent: '#ffb627', muted: '#b4909f', dark: true }}>
         <Contact />
       </Panel>
     )

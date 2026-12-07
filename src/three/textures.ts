@@ -239,37 +239,106 @@ export function jaaliAlpha(cells = 6) {
   })
 }
 
-/* ── Floor: pale Kota-stone slabs ─────────────────────── */
+/* ── Floor: dark terrazzo with pink, gold and emerald chips ── */
 export function floorTexture() {
   return memo('floor', () => {
     const S = 1024
     const [c, ctx] = canvas(S, S)
     const r = rng(11)
-    const tiles = 4
-    const ts = S / tiles
-    for (let i = 0; i < tiles; i++)
-      for (let j = 0; j < tiles; j++) {
-        const l = 86 + r() * 3
-        ctx.fillStyle = `hsl(${36 + r() * 6}, ${16 + r() * 6}%, ${l}%)`
-        ctx.fillRect(i * ts, j * ts, ts, ts)
-        for (let k = 0; k < 60; k++) {
-          ctx.fillStyle = `hsla(${30 + r() * 20}, 18%, ${l - 6 + r() * 10}%, ${0.05 + r() * 0.08})`
-          ctx.beginPath()
-          ctx.ellipse(i * ts + r() * ts, j * ts + r() * ts, 8 + r() * 50, 4 + r() * 18, r() * 3, 0, Math.PI * 2)
-          ctx.fill()
-        }
-      }
-    ctx.strokeStyle = 'rgba(120,100,80,0.35)'
-    ctx.lineWidth = 2
-    for (let i = 0; i <= tiles; i++) {
+    ctx.fillStyle = '#24131f'
+    ctx.fillRect(0, 0, S, S)
+    for (let k = 0; k < 90; k++) {
+      ctx.fillStyle = `hsla(${315 + r() * 20}, 25%, ${10 + r() * 8}%, 0.5)`
       ctx.beginPath()
-      ctx.moveTo(i * ts, 0)
-      ctx.lineTo(i * ts, S)
-      ctx.moveTo(0, i * ts)
-      ctx.lineTo(S, i * ts)
+      ctx.ellipse(r() * S, r() * S, 30 + r() * 90, 20 + r() * 50, r() * 3, 0, Math.PI * 2)
+      ctx.fill()
+    }
+    const chips = ['#ff4f9e', '#ffb627', '#1fbf8f', '#ff9ad0', '#e7b54a', '#6b2a5a']
+    for (let k = 0; k < 2600; k++) {
+      ctx.fillStyle = chips[Math.floor(r() * chips.length)]
+      ctx.globalAlpha = 0.35 + r() * 0.55
+      const x = r() * S
+      const y = r() * S
+      const z = 1.5 + r() * 5
+      ctx.beginPath()
+      ctx.moveTo(x, y)
+      ctx.lineTo(x + z, y + z * 0.4)
+      ctx.lineTo(x + z * 0.6, y + z)
+      ctx.lineTo(x - z * 0.3, y + z * 0.6)
+      ctx.fill()
+    }
+    ctx.globalAlpha = 1
+    // thin brass divider strips, as in classic Indian terrazzo
+    ctx.strokeStyle = 'rgba(231,181,74,0.55)'
+    ctx.lineWidth = 2
+    for (let i = 0; i <= 2; i++) {
+      ctx.beginPath()
+      ctx.moveTo((i * S) / 2, 0)
+      ctx.lineTo((i * S) / 2, S)
+      ctx.moveTo(0, (i * S) / 2)
+      ctx.lineTo(S, (i * S) / 2)
       ctx.stroke()
     }
-    return toTexture(c, { repeat: [2.5, 2] })
+    return toTexture(c, { repeat: [3, 2.5] })
+  })
+}
+
+/* ── Rangoli, drawn in petals and dots ─────────────────── */
+export function rangoliTexture() {
+  return memo('rangoli', () => {
+    const S = 512
+    const [c, ctx] = canvas(S, S)
+    const cx = S / 2
+    const rings: [number, number, string, number][] = [
+      [220, 24, '#ffb627', 16],
+      [180, 20, '#ff4f9e', 12],
+      [140, 18, '#1fbf8f', 10],
+      [100, 16, '#ff7a3d', 8],
+      [60, 14, '#ff9ad0', 8],
+    ]
+    for (const [rad, len, col, n] of rings) {
+      ctx.fillStyle = col
+      for (let i = 0; i < n * 2; i++) {
+        ctx.save()
+        ctx.translate(cx, cx)
+        ctx.rotate((i / (n * 2)) * Math.PI * 2)
+        ctx.translate(0, -rad + len)
+        leaf(ctx, 0, 0, len * 2.2, -Math.PI / 2)
+        ctx.restore()
+      }
+      ctx.fillStyle = '#f3dbe6'
+      for (let i = 0; i < n * 4; i++) {
+        const a = (i / (n * 4)) * Math.PI * 2
+        ctx.beginPath()
+        ctx.arc(cx + Math.cos(a) * (rad + 8), cx + Math.sin(a) * (rad + 8), 2.6, 0, Math.PI * 2)
+        ctx.fill()
+      }
+    }
+    ctx.fillStyle = '#ffb627'
+    flower(ctx, cx, cx, 34, 8)
+    return toTexture(c)
+  })
+}
+
+/* ── Neon sign (emissive), hand-lettered feel ──────────── */
+export function neonTexture(text: string) {
+  return memo(`neon-${text}`, () => {
+    const W = 1024
+    const H = 256
+    const [c, ctx] = canvas(W, H)
+    ctx.textAlign = 'center'
+    ctx.textBaseline = 'middle'
+    ctx.font = '700 150px "Manrope Variable", system-ui, sans-serif'
+    ctx.shadowColor = '#ff4f9e'
+    for (const blur of [60, 30, 12]) {
+      ctx.shadowBlur = blur
+      ctx.fillStyle = '#ff6fb1'
+      ctx.fillText(text, W / 2, H / 2)
+    }
+    ctx.shadowBlur = 0
+    ctx.fillStyle = '#ffe3f1'
+    ctx.fillText(text, W / 2, H / 2)
+    return toTexture(c)
   })
 }
 
@@ -298,12 +367,12 @@ export function dhurrieTexture() {
     const H = 680
     const F = 34 // fringe
     const [c, ctx] = canvas(W, H)
-    const ivory = '#efe4cf'
-    const indigo = '#33406b'
-    const rust = '#a9472b'
-    const ochre = '#c8963c'
+    const ivory = '#8e1c5e'
+    const indigo = '#1d8fa3'
+    const rust = '#ffb627'
+    const ochre = '#ff9ad0'
     // fringe
-    ctx.strokeStyle = '#e8dcc2'
+    ctx.strokeStyle = '#f0b8d4'
     ctx.lineWidth = 3
     for (let y = 8; y < H - 8; y += 7) {
       ctx.beginPath()
@@ -347,7 +416,7 @@ export function dhurrieTexture() {
     const fx1 = x1 - 90
     const fy0 = 90
     const fy1 = H - 90
-    ctx.fillStyle = '#e9dcc1'
+    ctx.fillStyle = '#6e1449'
     ctx.fillRect(fx0, fy0, fx1 - fx0, fy1 - fy0)
     const loz = (cx: number, cy: number, s: number, cols: string[]) => {
       cols.forEach((col, i) => {
